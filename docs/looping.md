@@ -4,6 +4,8 @@ The Hee-Lee Oss loop scripts (`hee-lee-oss-loop.ps1` / `hee-lee-oss-loop.sh`) ar
 
 This guide explains how to get the most out of a session without blowing past your limits.
 
+See the [published CLI note](../README.md#-quick-start) before you start: the CLI on npm is older than this page.
+
 ---
 
 ## How the loop works
@@ -29,16 +31,18 @@ Each dispatched agent call gets its own context window. Most Hee-Lee Oss tasks a
 
 ### Session cap (your configurable ceiling)
 
-Hee-Lee Oss tracks how many active task claims you hold at once. The default cap is in `~/Hee-Lee Oss/config.yaml`:
+Hee-Lee Oss tracks how many active task claims you hold at once. The default cap is 3, set in `~/Hee-Lee Oss/config.yaml`:
 
 ```yaml
-maxTasksPerSession: 10
+budget:
+  maxTasksPerSession: 3
 ```
 
 When the cap is reached, `hee-lee-oss next` stops returning tasks and the loop exits gracefully. Raise this number to run longer sessions:
 
 ```yaml
-maxTasksPerSession: 100
+budget:
+  maxTasksPerSession: 100
 ```
 
 The session cap is a safety rail, not a limit imposed by your subscription. It exists to prevent one session from claiming all available tasks and starving other contributors.
@@ -97,10 +101,11 @@ bash hee-lee-oss-loop.sh --count 50 --agent claude-code
 ## Permissions
 
 There is no `-PermissionMode`/`--permission-mode` flag, and the loop never escalates to an
-unattended/auto-approve mode. Every dispatch resolves the **supervised** (ask-before-edit)
+unattended/auto-approve mode. Every dispatch resolves the **supervised**
 permission fragment for the chosen agent straight from `adapters/registry.json`'s
 `invocation.permissions.supervised` — e.g. Claude Code's `--permission-mode acceptEdits`, Codex's
-`--sandbox workspace-write --ask-for-approval on-request`. This is deliberate: the loop scripts are
+`--sandbox workspace-write --ask-for-approval on-request`. Supervised does not always mean the agent asks
+before each edit: `acceptEdits` lets Claude Code change files in the workspace without asking. This is deliberate: the loop scripts are
 the minimal, public, registry-driven pull → build → PR loop, and they are not the place to opt into
 `unattended` (auto-approve-everything) permission fragments. If you need that, work from the main
 Hee-Lee Oss repo's fuller `ignite` pipeline directly.
@@ -141,7 +146,8 @@ verdict) for each task without actually building or submitting anything:
 .\hee-lee-oss-loop.ps1 -Count 3 -DryRun
 ```
 
-Check that `~/Hee-Lee Oss/queue/` contains the workspaces and that `TASK.md` looks sensible. Then run for real.
+A dry run removes each workspace when it finishes with it. To read a task's `TASK.md` before a long run, prepare
+one with `hee-lee-oss next` and open it under `~/Hee-Lee Oss/queue/<task-id>/`. Then run for real.
 
 ---
 
@@ -190,8 +196,8 @@ Shows active claims, completed deeds, and the URLs of PRs you've opened. Each de
 ```powershell
 # PowerShell — 100 deeds, raise the cap first
 # 1. Raise the session cap
-(Get-Content ~/Hee-Lee Oss/config.yaml) -replace 'maxTasksPerSession: \d+', 'maxTasksPerSession: 200' |
-  Set-Content ~/Hee-Lee Oss/config.yaml
+(Get-Content "~/Hee-Lee Oss/config.yaml") -replace 'maxTasksPerSession: \d+', 'maxTasksPerSession: 200' |
+  Set-Content "~/Hee-Lee Oss/config.yaml"
 
 # 2. Run
 .\hee-lee-oss-loop.ps1 -Count 100 -Agent claude-code
@@ -199,7 +205,7 @@ Shows active claims, completed deeds, and the URLs of PRs you've opened. Each de
 
 ```bash
 # bash — same thing
-sed -i 's/maxTasksPerSession: [0-9]*/maxTasksPerSession: 200/' ~/Hee-Lee Oss/config.yaml
+sed -i.bak 's/maxTasksPerSession: [0-9]*/maxTasksPerSession: 200/' "$HOME/Hee-Lee Oss/config.yaml"
 bash hee-lee-oss-loop.sh --count 100 --agent claude-code
 ```
 

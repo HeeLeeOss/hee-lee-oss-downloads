@@ -11,7 +11,7 @@
 # This script never authenticates or installs a coding agent for you -- that's on you, same as
 # running it yourself. It only shells out to whatever agent CLI the registry says to run, on your
 # own subscription/account (the donated compute lane). Every dispatch resolves the supervised
-# (ask-before-edit) permission fragment for the chosen agent -- this loop never escalates to an
+# permission fragment for the chosen agent (claude-code's accepts file edits without asking) -- this loop never escalates to an
 # unattended/auto-approve mode.
 #
 # Usage:

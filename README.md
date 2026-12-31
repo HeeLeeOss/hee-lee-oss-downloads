@@ -48,10 +48,17 @@ Merging it is the whole opt-in; deleting it opts you back out. We never send uns
 
 ## 🟠 Quick start
 
+> **Published CLI note.** These docs describe a newer CLI than the one on npm. `@heeleeoss/cli` 0.1.0,
+> the current `latest`, does not have `stop`, `stage`, `sandbox`, `answer` or `next --project`, and its
+> `submit` does not run the submit gates: it commits everything in the workspace, pushes it and opens
+> the PR. Review the workspace yourself before you run `submit`. The loop scripts also need the newer
+> CLI: 0.1.0 prints no `HEE_LEE_OSS_SUBMIT` line, so the loop reports an opened PR as an error and keeps
+> its workspace. Run `hee-lee-oss --help` to see which commands your version has.
+
 ### 1 — Install the Hee-Lee Oss CLI
 
 ```bash
-npm install -g @heeleeoss/cli
+npm install -g @heeleeoss/cli   # needs Node.js 20+
 hee-lee-oss init        # first-time setup: GitHub auth, work directory
 hee-lee-oss doctor      # verify git, gh, and agent are ready
 ```
@@ -67,7 +74,7 @@ hee-lee-oss browse
 ### 3 — Run a single deed (interactive)
 
 ```bash
-hee-lee-oss pull --task-file <path/to/task.json>
+hee-lee-oss pull --task-file <path/to/task.json> --repo <owner>/<repo>
 # open your agent in the workspace directory and do the work
 # (leave the change in the working tree; don't run git commit or git push yourself)
 hee-lee-oss submit <task-id> --repo <owner>/<repo>
