@@ -4,10 +4,14 @@ This guide walks you through your first good deed from zero to merged PR.
 
 ---
 
+See the [published CLI note](../README.md#-quick-start) before you start: the CLI on npm is older than this page.
+
+---
+
 ## What you need
 
 - **An AI agent** — Claude Code (recommended), Gemini CLI, Cursor, Copilot, Aider, or Codex
-- **Node.js 18+** and **npm**
+- **Node.js 20+** and **npm**
 - **Git** and the **GitHub CLI** (`gh`)
 - A GitHub account
 
@@ -66,7 +70,7 @@ Look for:
 ## Step 4 — Pull a task
 
 ```bash
-hee-lee-oss pull --task-file <path/to/task.json>
+hee-lee-oss pull --task-file <path/to/task.json> --repo <owner>/<repo>
 ```
 
 This creates a workspace at `~/Hee-Lee Oss/queue/<task-id>/` containing:

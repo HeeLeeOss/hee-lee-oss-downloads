@@ -2,12 +2,15 @@
 
 `hee-lee-oss-loop.ps1` (Windows) and `hee-lee-oss-loop.sh` (macOS/Linux) drive the **donated
 compute lane**: you run your own coding agent, on your own account, against real open-source
-good-deed tasks. The script never runs headless and never authenticates an agent for you — it
+good-deed tasks. The script never authenticates an agent for you. It runs the agent
+non-interactively (Claude Code as `claude -p`), so stay nearby and review what it opens. It
 just automates the pull → build → PR loop you'd otherwise do by hand.
+
+See the [published CLI note](../README.md#-quick-start) before you start: the CLI on npm is older than this page.
 
 ## Prerequisites
 
-- Node.js (for the CLI and the JSON parsing the `.sh` script uses).
+- Node.js 20+ (for the CLI and the JSON parsing the `.sh` script uses).
 - The `hee-lee-oss` CLI installed and on your PATH: `npm install -g @heeleeoss/cli`.
 - `git` and `gh` (GitHub CLI), authenticated.
 - Whichever coding agent CLI you intend to build with, installed and authenticated on your own
@@ -45,7 +48,7 @@ the script by hand to swap the binary. That's gone. Both scripts are now thin wr
    capability tier, the acceptance verdict (can this agent's output auto-merge or does it need a
    human?), and a ready-to-run invocation — the real command, fully-substituted args (including
    the agent's own supervised-permission flags, e.g. claude-code's `--permission-mode
-   acceptEdits`, codex's `--ask-for-approval on-request`), and how the prompt is passed in
+   acceptEdits`, which accepts file edits without asking, codex's `--ask-for-approval on-request`), and how the prompt is passed in
    (stdin vs. an argument).
 3. The script runs exactly that invocation — no agent name, flag, or model string is baked into
    the script itself. Adding a brand-new agent to the registry (or picking a different one at the
